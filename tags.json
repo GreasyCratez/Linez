@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "linez",
+  "kind": "effect",
+  "style": "lofi-tape",
+  "family": "Lo-fi",
+  "tags": [
+    "telephone",
+    "lo-fi",
+    "feedback",
+    "frequency-shifter",
+    "codec",
+    "circuit-bent"
+  ],
+  "clap": [
+    "audio-effect",
+    "frequency-shifter",
+    "distortion",
+    "stereo"
+  ],
+  "vst3": "Fx|Distortion|Modulation"
+}

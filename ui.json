@@ -1,0 +1,19 @@
+{
+  "kit": { "theme": "amber" },
+  "qlinkGroups": "rows",
+  "pages": [
+    {
+      "name": "LINE",
+      "controls": [
+        { "param": "Feedback",   "widget": "knob" },
+        { "param": "FB LP",      "widget": "knob" },
+        { "param": "Loop Delay", "widget": "knob" },
+        { "param": "Mix",        "widget": "knob" },
+        { "param": "Input",      "widget": "knob" },
+        { "param": "Shift Hz",   "widget": "knob" },
+        { "param": "Jitter Deg", "widget": "knob" },
+        { "param": "Output",     "widget": "knob" }
+      ]
+    }
+  ]
+}

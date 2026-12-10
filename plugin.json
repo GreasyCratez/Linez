@@ -1,0 +1,28 @@
+{
+  "name": "Linez",
+  "manufacturer": "GreasyCratez",
+  "version": "1.1.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "GRxD",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Linez",
+  "knobs": [
+    { "parameter": 8, "label": "Feedback" },
+    { "parameter": 17, "label": "Shift Hz" },
+    { "parameter": 4, "label": "Line" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 13, "label": "Jitter" },
+    { "parameter": 20, "label": "2nd Dist" },
+    { "parameter": 2, "label": "Mix" }
+  ],
+  "file32": "VST/linez-arm32.so",
+  "file64": "VST/linez-arm64.so",
+  "description": "Telephone-line simulator and feedback synth modelled on a 1970s line simulator test set: line filters, phase jitter, frequency shift, 2nd/3rd harmonic distortion, noise, pulse sequencer, Trip LFO, hits, loop delay, codec and hum, plus a BENT page of phone-line and exchange bends. Formerly Expiriment Lines (same uid).",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}
