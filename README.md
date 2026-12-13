@@ -1,6 +1,6 @@
 # Linez
 
-**GreasyCratez** · insert effect for Akai MPC standalone · version 1.1.1 · formerly **Expiriment Lines**
+**GreasyCratez** · insert effect for Akai MPC standalone · version 1.1.2 · formerly **Expiriment Lines**
 
 A telephone-line simulator that doubles as a feedback synthesizer. Line filters, phase jitter, frequency shift,
 2nd / 3rd harmonic distortion, noise, a pulse sequencer, the Trip LFO and phase / amp / drop-out hits all sit inside a
@@ -135,6 +135,7 @@ skin exists. Design notes: `docs/DESIGN.md`.
 
 ## Changes
 
+* **1.1.2** (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **1.1.1** first public release: rack-unit skin with the LINE PATCH jackfield, BENT page, MPC Sample Knob FX.
 
 ## Identity (do not change)

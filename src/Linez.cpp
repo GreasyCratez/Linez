@@ -57,7 +57,7 @@
 //     its next block. Nothing else touches DSP state from outside process().
 //   * Every buffer is allocated once, in the constructor, for 96 kHz. Nothing
 //     is (re)allocated afterwards; reset() is O(1) (no buffer clears).
-//   * No threads, no host calls (no audioMasterAutomate, no MIDI out), no I/O.
+//   * No threads, no MIDI out, no I/O, no host calls (the exception: after a preset pick, gc_preset_report.h reports the new values).
 //   * A finite tail (4 s) is reported instead of 0.
 //   * Non-finite values never enter the feedback loop (guarded writes), never
 //     reach the MPC (guarded outputs), and any non-finite filter state is
@@ -68,6 +68,7 @@
 // prepare.
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "dsp/tempo.h"
 #include "linez_dsp.h"
 #include "linez_bend.h"
@@ -800,7 +801,7 @@ private:
         info.name         = "Linez";
         info.vendor       = "GreasyCratez";     // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);   // must match plugin.json "uid" (kept from Expiriment Lines)
-        info.version      = 1110;               // 1.1.1.0
+        info.version      = 11020;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
@@ -1037,4 +1038,4 @@ private:
 };
 
 // This macro creates the exported VSTPluginMain entry point. Keep it last.
-MPC_PLUGIN_ENTRY(Linez)
+GC_PLUGIN_ENTRY(Linez)
