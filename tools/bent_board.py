@@ -27,6 +27,8 @@ import os
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+import gc_mark
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, "fonts")
 SYS_FONTS = r"C:\Windows\Fonts"
@@ -764,17 +766,6 @@ def sticker(base, x, y, angle=-7):
     rotated_paste(base, st, (x, y), angle)
 
 
-def crate_icon(d, x, y, s, col):
-    x, y, s = P(x), P(y), P(s)
-    d.rounded_rectangle([x, y, x + s, y + s * 0.78], radius=P(3), outline=col, width=PW(3))
-    for k in range(1, 3):
-        yy = y + s * 0.78 * k / 3
-        d.line([x + P(3), yy, x + s - P(3), yy], fill=col, width=PW(2))
-    d.rounded_rectangle([x + s * 0.3, y + P(6), x + s * 0.7, y + s * 0.2], radius=P(3), outline=col, width=PW(2))
-    d.ellipse([x + s * 0.18, y - s * 0.42, x + s * 0.82, y + s * 0.22], outline=col, width=PW(3))
-    d.ellipse([x + s * 0.45, y - s * 0.15, x + s * 0.55, y - s * 0.05], fill=col)
-
-
 def screws(d):
     for sx, sy in [(22, 22), (W - 22, 22), (22, H - 22), (W - 22, H - 22)]:
         d.ellipse([P(sx - 15), P(sy - 15), P(sx + 15), P(sy + 15)], fill=GOLD, outline=GOLD_LO, width=PW(1))
@@ -1028,7 +1019,9 @@ def render_page(spec):
 
     # the board's own legend
     lx, ly = spec.get("legend", (40, 404))
-    crate_icon(d, lx, ly + 8, 30, SILK)
+    mw = spec.get("mark_w", 100)                        # the Greasy.wtf mark, left of the two lines of text
+    mx, my = spec.get("mark", (lx + 34 - mw, ly + 20 - mw / gc_mark.ASPECT / 2))
+    gc_mark.stamp(img, P(mx), P(my), P(mw), SILK)
     d.text((P(lx + 44), P(ly)), "%s  %s" % (spec["title"], spec.get("rev", "REV GC-1")), font=sys_font("consolab.ttf", 20), fill=SILK)
     d.text((P(lx + 44), P(ly + 26)), "\u00a9 GreasyCratez  \u2022  HAND-WIRED IN THE CRATES", font=sys_font("consola.ttf", 14),
            fill=pal["dim"])

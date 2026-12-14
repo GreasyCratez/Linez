@@ -282,6 +282,6 @@ SPEC = dict(
     skulls=[(1240, 380, 9)],
     stars=[(318, 196), (1244, 446)],
     tag=(978, 434),
-    legend=(552, 404),
+    legend=(604, 404),
     after=after,
 )
