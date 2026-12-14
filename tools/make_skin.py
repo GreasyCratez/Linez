@@ -424,6 +424,40 @@ class Pane:
         return (sum(self.d.textlength(ch, font=f) for ch in text) + self.p(track) * (len(text) - 1)) / self.s
 
 
+def crate_mark(im, x, y, s, col, a=255):
+    """Our mark's record crate, filled: two sleeves standing in a slatted crate with a hand hole. Top left at x, y; it
+    is 32 x 30 units of s pixels. Drawn at 4 x into a mask and laid on im (RGB or RGBA) in col."""
+    k = 4
+    u = s * k
+    w, h = int(32 * u) + k, int(30 * u) + k
+    m = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(m)
+    md.rectangle([6 * u, 0, 26 * u, 6 * u], fill=255)                                     # the sleeves
+    md.rectangle([2 * u, 4 * u, 30 * u, 10 * u], fill=255)
+    md.rectangle([0, 9 * u, 32 * u, 30 * u], fill=255)                                     # the crate
+    for j in range(3):
+        md.rectangle([3 * u, (13 + j * 6) * u, 29 * u, (14.5 + j * 6) * u], fill=0)         # slats
+    md.rounded_rectangle([11 * u, 11 * u, 21 * u, 14 * u], radius=u, fill=0)              # hand hole
+    m = m.resize((max(1, w // k), max(1, h // k)), Image.LANCZOS)
+    m = m.point(lambda v: v * a // 255)
+    pos = (int(round(x)), int(round(y)))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", m.size, tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, pos)
+    else:
+        im.paste(tuple(col[:3]), pos + (pos[0] + m.width, pos[1] + m.height), m)
+
+
+def gc_mark(pn, xy, size, col, track=3.0):
+    """Our mark on a Pane: the record crate and GREASYCRATEZ in capitals, centred on xy (page pixels)."""
+    tw = pn.text_width("GREASYCRATEZ", size, track=track)
+    cs = size * 0.034
+    gap = size * 0.45
+    x0 = xy[0] - (32 * cs + gap + tw) / 2
+    crate_mark(pn.im, pn.p(x0), pn.p(xy[1] - 15 * cs - size * 0.06), pn.p(cs), col)
+    pn.text((x0 + 32 * cs + gap, xy[1]), "GREASYCRATEZ", size, rgba(col), anchor="lm", track=track)
+
 def over(im, op):
     """Draw translucent detail onto an RGBA asset by compositing a layer (ImageDraw would punch holes in it)."""
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -1067,7 +1101,7 @@ def draw_name_plate(img, b):
     img.alpha_composite(tmp, (int(cx * BGS - tmp.width / 2), int((y0 + 34) * BGS)))
     yy = y0 + 34 + tmp.height / BGS + 10
     pn.line([(x0 + 40, yy), (x1 - 40, yy)], rgba(PRINT), 1.4)
-    pn.text((cx, yy + 18), "GREASYCRATEZ", 17, rgba(PRINT), track=3.0)
+    gc_mark(pn, (cx, yy + 18), 17, PRINT)
     pn.text((cx, yy + 38), "CRATE-DUG FILTH • ON THE LINE", 13, rgba(PRINT_SOFT), path=FONT_MED, track=1.6)
     # bottom row: two binding posts and the power jewel
     by = y1 - 40
@@ -1130,7 +1164,7 @@ def draw_serial_plate(img, b):
         screw(pn, sx, sy, 5, 20 + sx % 60)
     cx = (x0 + x1) / 2
     eng = (52, 50, 46)
-    pn.text((cx, y0 + 30), "GREASYCRATEZ", 19, rgba(eng), track=3.0)
+    gc_mark(pn, (cx, y0 + 30), 19, eng)
     pn.text((cx, y0 + 56), "MODEL LZ-1  •  600 Ω LINE", 15, rgba(eng), path=FONT_MED, track=1.4)
     pn.text((cx, y0 + 78), "TELEPHONE LINE SIMULATOR", 13, rgba(eng), path=FONT_MED, track=1.4)
     pn.text((cx, y0 + 100), "SER. 0110", 13, rgba(eng), path=FONT_MED, track=1.4)
