@@ -424,6 +424,45 @@ class Pane:
         return (sum(self.d.textlength(ch, font=f) for ch in text) + self.p(track) * (len(text) - 1)) / self.s
 
 
+_GREASY = None
+
+
+def greasy_alpha(w=None, h=None):
+    """The Greasy.wtf logo (dripping Greasy script and the .wtf crate) as an L mask, w pixels wide or h tall. It comes
+    from greasy_wtf.png beside this file, so the panel shows through the crate's lattice."""
+    global _GREASY
+    if _GREASY is None:
+        _GREASY = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "greasy_wtf.png")).convert("L")
+    if h is None:
+        h = w * _GREASY.height / _GREASY.width
+    h = max(1, int(round(h)))
+    w = max(1, int(round(_GREASY.width * h / _GREASY.height)))
+    return _GREASY.resize((w, h), Image.LANCZOS)
+
+
+def greasy_mark(im, x, y, h, col, a=255, anchor="lt"):
+    """Our mark, the Greasy.wtf logo, h pixels tall in one ink col, laid on im (RGB or RGBA). anchor is two letters,
+    l/m/r then t/m/b, for the point x, y. Returns the box it took (x0, y0, w, h)."""
+    m = greasy_alpha(h=h)
+    w, h = m.size
+    if a < 255:
+        m = m.point(lambda v: v * a // 255)
+    x0 = int(round(x - {"l": 0, "m": w / 2, "r": w}[anchor[0]]))
+    y0 = int(round(y - {"t": 0, "m": h / 2, "b": h}[anchor[1]]))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", (w, h), tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, (x0, y0))
+    else:
+        im.paste(tuple(col[:3]), (x0, y0, x0 + w, y0 + h), m)
+    return x0, y0, w, h
+
+
+def gc_mark(pn, xy, size, col, h=None):
+    """Our mark on a Pane: the Greasy.wtf logo, centred on xy (page pixels), h px tall (about 1.75 x `size`)."""
+    greasy_mark(pn.im, pn.p(xy[0]), pn.p(xy[1]), pn.p(h or size * 1.75), col, anchor="mm")
+
+
 def over(im, op):
     """Draw translucent detail onto an RGBA asset by compositing a layer (ImageDraw would punch holes in it)."""
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -1067,8 +1106,8 @@ def draw_name_plate(img, b):
     img.alpha_composite(tmp, (int(cx * BGS - tmp.width / 2), int((y0 + 34) * BGS)))
     yy = y0 + 34 + tmp.height / BGS + 10
     pn.line([(x0 + 40, yy), (x1 - 40, yy)], rgba(PRINT), 1.4)
-    pn.text((cx, yy + 18), "GREASYCRATEZ", 17, rgba(PRINT), track=3.0)
-    pn.text((cx, yy + 38), "CRATE-DUG FILTH • ON THE LINE", 13, rgba(PRINT_SOFT), path=FONT_MED, track=1.6)
+    gc_mark(pn, (cx, yy + 27), 17, PRINT, h=38)
+    pn.text((cx, yy + 56), "CRATE-DUG FILTH • ON THE LINE", 13, rgba(PRINT_SOFT), path=FONT_MED, track=1.6)
     # bottom row: two binding posts and the power jewel
     by = y1 - 40
     for k, (bx, colr, lab) in enumerate(((x0 + 70, (196, 34, 28), "LINE"), (x0 + 150, (24, 22, 20), "GND"))):
@@ -1130,7 +1169,7 @@ def draw_serial_plate(img, b):
         screw(pn, sx, sy, 5, 20 + sx % 60)
     cx = (x0 + x1) / 2
     eng = (52, 50, 46)
-    pn.text((cx, y0 + 30), "GREASYCRATEZ", 19, rgba(eng), track=3.0)
+    gc_mark(pn, (cx, y0 + 30), 19, eng)
     pn.text((cx, y0 + 56), "MODEL LZ-1  •  600 Ω LINE", 15, rgba(eng), path=FONT_MED, track=1.4)
     pn.text((cx, y0 + 78), "TELEPHONE LINE SIMULATOR", 13, rgba(eng), path=FONT_MED, track=1.4)
     pn.text((cx, y0 + 100), "SER. 0110", 13, rgba(eng), path=FONT_MED, track=1.4)
